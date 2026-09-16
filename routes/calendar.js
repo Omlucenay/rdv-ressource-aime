@@ -10,16 +10,15 @@ const CALENDAR_PERSO   = process.env.GOOGLE_CALENDAR_PERSO;
 
 // Plages horaires cabinet (séances individuelles, couples, forfaits)
 const DISPO_CABINET = {
-  3: [{ start: 13, end: 15 }],
   4: [{ start: 17, end: 19 }],
   5: [{ start: 13, end: 19 }],
-  6: [{ start: 10, end: 12 }, { start: 13, end: 18 }]
+  6: [{ start: 10, end: 12 }, { start: 13, end: 19 }]
 };
 
-// Plages horaires appel découverte (mardi, mercredi 18h-20h)
+// Plages horaires appel découverte (mardi 18h-20h, jeudi 19h-20h)
 const DISPO_DECOUVERTE = {
   2: [{ start: 18, end: 20 }],
-  3: [{ start: 18, end: 20 }]
+  4: [{ start: 19, end: 20 }]
 };
 
 const DUREE_SEANCE     = 60;
