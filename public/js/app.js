@@ -12,7 +12,6 @@ const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août'
 
 // Jours dispos selon le type de prestation
 function getJoursDispo(type) {
-  if (type === 'decouverte') return [2, 3]; // Mardi, Mercredi
   return [3, 4, 5, 6]; // Mercredi à Samedi
 }
 
@@ -32,9 +31,9 @@ function selectPrestation(el) {
   step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const modeSection = document.getElementById('modeSection');
-  if (state.prestation.id === 'decouverte' || state.prestation.id === 'seance_enfant') {
+  if (state.prestation.id === 'seance_enfant') {
     modeSection.style.display = 'none';
-    state.mode = state.prestation.id === 'decouverte' ? 'telephone' : 'cabinet';
+    state.mode = 'cabinet';
   } else {
     modeSection.style.display = 'grid';
   }
@@ -68,8 +67,9 @@ async function renderCalendar() {
   const firstDay = new Date(y, m, 1).getDay();
   const offset = firstDay === 0 ? 6 : firstDay - 1;
   const daysInMonth = new Date(y, m + 1, 0).getDate();
-  const today = new Date();
-  today.setHours(0,0,0,0);
+  // Délai minimum de 48h : un jour dont la fin tombe avant now+48h n'est pas réservable
+  const limite = new Date(Date.now() + 48 * 60 * 60 * 1000);
+  const jourPasse = (y, m, d) => new Date(y, m, d, 23, 59, 59) < limite;
 
   const JOURS_DISPO = getJoursDispo(state.prestation?.id);
   const type = state.prestation?.id || '';
@@ -78,7 +78,7 @@ async function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(y, m, d);
     const dow = date.getDay();
-    if (date >= today && JOURS_DISPO.includes(dow)) {
+    if (!jourPasse(y, m, d) && JOURS_DISPO.includes(dow)) {
       const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       joursAVerifier.push({ d, dateStr });
     }
@@ -107,7 +107,7 @@ async function renderCalendar() {
     const el = document.createElement('div');
     el.textContent = d;
 
-    if (date < today || !JOURS_DISPO.includes(dow)) {
+    if (jourPasse(y, m, d) || !JOURS_DISPO.includes(dow)) {
       el.className = 'day muted';
     } else {
       const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -177,10 +177,6 @@ async function selectDay(el, dateStr) {
 
 function addDuree(heure) {
   const [h, min] = heure.split(':').map(Number);
-  if (state.prestation?.id === 'decouverte') {
-    const total = h * 60 + min + 15;
-    return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
-  }
   return `${String(h + 1).padStart(2,'0')}:00`;
 }
 
@@ -211,7 +207,7 @@ const dateLabel = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric',
   else if (state.prestation.prix > 0) prixLabel = `${state.prestation.prix} €`;
   else prixLabel = 'Gratuit';
 
-  const dureeLabel = state.prestation.id === 'decouverte' ? '15 min' : '1h';
+  const dureeLabel = '1h';
   const ctaLabel = state.prestation.paiement === true ? 'Confirmer et payer →' : 'Confirmer →';
 
   document.getElementById('summary').innerHTML = `

@@ -34,19 +34,6 @@
   <!-- ÉTAPE 1 : Choix de la prestation -->
   <section id="step1">
     <h2 class="section-title">Choisis ta <em>séance.</em></h2>
-    <p class="section-sub">Tu hésites ? L'appel découverte est là pour ça. Gratuit, sans engagement, 15 minutes pour voir si on se comprend.</p>
-
-    <div class="card-wide" data-id="decouverte" onclick="selectPrestation(this)">
-      <div class="card-wide-left">
-        <p class="card-wide-eyebrow">Première fois · Sans engagement</p>
-        <h3 class="card-wide-title">Commence par un <em>appel découverte.</em></h3>
-        <p class="card-wide-desc">15 minutes au téléphone pour faire connaissance, poser tes questions, et voir si on se comprend. Aucun engagement derrière.</p>
-      </div>
-      <div class="card-wide-right">
-        <p class="card-wide-price">Gratuit</p>
-        <p class="card-wide-meta">15 min · Téléphone</p>
-      </div>
-    </div>
 
     <div class="grid">
       <% prestations.filter(p => !p.wide).forEach(p => { %>

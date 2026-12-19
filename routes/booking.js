@@ -8,6 +8,7 @@ const { PRESTATIONS } = require('./index');
 const { KARLA_PRESTATIONS } = require('./karla');
 const db = require('../db/connection');
 const mailer = require('../db/mailer');
+const { DELAI_MIN_HEURES, tropProche } = require('../lib/delai');
 
 function formatDateFR(dateVal) {
   const jours = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -28,6 +29,15 @@ router.post('/create', async (req, res) => {
           enfant_prenom, enfant_age } = req.body;
   const prestation = PRESTATIONS.find(p => p.id === prestationId) || KARLA_PRESTATIONS.find(p => p.id === prestationId);
   if (!prestation) return res.status(400).send('Prestation inconnue');
+
+  // Règle commune à tous les RDV : réservation impossible moins de 48h avant le début (heure Martinique, UTC-4)
+  const debutRdv = new Date(`${date}T${heure}:00-04:00`).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !/^\d{2}:\d{2}$/.test(heure || '') || Number.isNaN(debutRdv)) {
+    return res.status(400).send('Date ou heure invalide');
+  }
+  if (tropProche(debutRdv)) {
+    return res.status(400).send(`Les rendez-vous se réservent au moins ${DELAI_MIN_HEURES}h à l'avance.`);
+  }
 
   try {
     const manageToken = crypto.randomBytes(16).toString('hex');

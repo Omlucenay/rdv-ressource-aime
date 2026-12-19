@@ -4,17 +4,6 @@ const db = require('../db/connection');
 
 const PRESTATIONS = [
   {
-    id: 'decouverte',
-    eyebrow: 'Première fois · Sans engagement',
-    titre: 'Appel découverte',
-    duree: '15 min',
-    mode: 'telephone',
-    prix: 0,
-    prixLabel: 'Gratuit',
-    paiement: false,
-    wide: true
-  },
-  {
     id: 'seance_couple',
     eyebrow: 'Couples',
     titre: 'Séance couple',
@@ -81,14 +70,6 @@ async function getPrefill(replaceId, token) {
 router.get('/', async (req, res) => {
   res.render('index', {
     prestations: PRESTATIONS.filter(p => p.id !== 'seance_enfant'),
-    stripePublicKey: process.env.STRIPE_PUBLIC_KEY,
-    prefill: await getPrefill(req.query.replace, req.query.t)
-  });
-});
-
-router.get('/decouverte', async (req, res) => {
-  res.render('index', {
-    prestations: PRESTATIONS.filter(p => p.id === 'decouverte'),
     stripePublicKey: process.env.STRIPE_PUBLIC_KEY,
     prefill: await getPrefill(req.query.replace, req.query.t)
   });
